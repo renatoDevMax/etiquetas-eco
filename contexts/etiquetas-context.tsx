@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -14,14 +15,21 @@ import {
   ProdutoCplus,
   criarEtiquetaDeProduto,
   criarSlotsVazios,
+  filtrarProdutosPorCodigo,
 } from "@/lib/etiquetas";
 
+type CatalogoStatus = "idle" | "loading" | "ready" | "error";
+
 type EtiquetasContextValue = {
-  /** 14 slots da folha A4 (null = vazio). */
   etiquetas: Array<EtiquetaProduto | null>;
-  /** Apenas os produtos que já estão na folha. */
   produtosEtiquetados: EtiquetaProduto[];
   slotsRestantes: number;
+  catalogoProdutos: ProdutoCplus[];
+  catalogoStatus: CatalogoStatus;
+  catalogoErro: string | null;
+  catalogoTotal: number;
+  buscarNoCatalogo: (codigo: string) => ProdutoCplus[];
+  recarregarCatalogo: () => Promise<void>;
   adicionarProduto: (produto: ProdutoCplus) => boolean;
   removerEtiqueta: (instanceId: string) => void;
   atualizarEtiqueta: (
@@ -35,6 +43,44 @@ const EtiquetasContext = createContext<EtiquetasContextValue | null>(null);
 
 export function EtiquetasProvider({ children }: { children: ReactNode }) {
   const [etiquetas, setEtiquetas] = useState(criarSlotsVazios);
+  const [catalogoProdutos, setCatalogoProdutos] = useState<ProdutoCplus[]>([]);
+  const [catalogoStatus, setCatalogoStatus] = useState<CatalogoStatus>("idle");
+  const [catalogoErro, setCatalogoErro] = useState<string | null>(null);
+
+  const carregarCatalogo = useCallback(async () => {
+    setCatalogoStatus("loading");
+    setCatalogoErro(null);
+
+    try {
+      const response = await fetch("/api/cplus/produtos");
+      const payload = (await response.json()) as {
+        ok?: boolean;
+        message?: string;
+        data?: ProdutoCplus[];
+      };
+
+      if (!response.ok || !payload.ok) {
+        throw new Error(
+          payload.message ?? "Falha ao carregar o catálogo de produtos.",
+        );
+      }
+
+      setCatalogoProdutos(payload.data ?? []);
+      setCatalogoStatus("ready");
+    } catch (error) {
+      setCatalogoProdutos([]);
+      setCatalogoStatus("error");
+      setCatalogoErro(
+        error instanceof Error
+          ? error.message
+          : "Não foi possível carregar os produtos.",
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    void carregarCatalogo();
+  }, [carregarCatalogo]);
 
   const produtosEtiquetados = useMemo(
     () => etiquetas.filter((item): item is EtiquetaProduto => item !== null),
@@ -44,6 +90,11 @@ export function EtiquetasProvider({ children }: { children: ReactNode }) {
   const slotsRestantes = useMemo(
     () => etiquetas.filter((item) => item === null).length,
     [etiquetas],
+  );
+
+  const buscarNoCatalogo = useCallback(
+    (codigo: string) => filtrarProdutosPorCodigo(catalogoProdutos, codigo),
+    [catalogoProdutos],
   );
 
   const adicionarProduto = useCallback((produto: ProdutoCplus) => {
@@ -94,9 +145,7 @@ export function EtiquetasProvider({ children }: { children: ReactNode }) {
             ...dados,
             produto: produtoAtualizado,
             nome:
-              dados.nome ??
-              produtoAtualizado.Nome?.trim() ??
-              item.nome,
+              dados.nome ?? produtoAtualizado.Nome?.trim() ?? item.nome,
             valorUnitario:
               dados.valorUnitario ??
               produtoAtualizado.ValorUnitario ??
@@ -117,6 +166,12 @@ export function EtiquetasProvider({ children }: { children: ReactNode }) {
       etiquetas,
       produtosEtiquetados,
       slotsRestantes,
+      catalogoProdutos,
+      catalogoStatus,
+      catalogoErro,
+      catalogoTotal: catalogoProdutos.length,
+      buscarNoCatalogo,
+      recarregarCatalogo: carregarCatalogo,
       adicionarProduto,
       removerEtiqueta,
       atualizarEtiqueta,
@@ -126,6 +181,11 @@ export function EtiquetasProvider({ children }: { children: ReactNode }) {
       etiquetas,
       produtosEtiquetados,
       slotsRestantes,
+      catalogoProdutos,
+      catalogoStatus,
+      catalogoErro,
+      buscarNoCatalogo,
+      carregarCatalogo,
       adicionarProduto,
       removerEtiqueta,
       atualizarEtiqueta,

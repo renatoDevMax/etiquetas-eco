@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { AdicionarProdutoModal } from "@/components/adicionar-produto-modal";
+import { CatalogoLoadingScreen } from "@/components/catalogo-loading-screen";
 import { FolhaA4 } from "@/components/folha-a4";
 import { MenuAcoesOverlay } from "@/components/menu-acoes-overlay";
 import {
@@ -17,12 +18,32 @@ import { gerarPdfFolhaA4 } from "@/lib/gerar-pdf-folha";
 
 function NovasEtiquetasContent() {
   const folhaRef = useRef<HTMLDivElement>(null);
-  const { etiquetas, slotsRestantes, adicionarProduto } = useEtiquetas();
+  const {
+    etiquetas,
+    slotsRestantes,
+    adicionarProduto,
+    catalogoStatus,
+    catalogoTotal,
+    catalogoErro,
+    recarregarCatalogo,
+  } = useEtiquetas();
 
   const [menuAberto, setMenuAberto] = useState(false);
   const [adicionarAberto, setAdicionarAberto] = useState(false);
   const [gerandoPdf, setGerandoPdf] = useState(false);
   const [statusPdf, setStatusPdf] = useState<string | null>(null);
+
+  if (catalogoStatus !== "ready") {
+    return (
+      <CatalogoLoadingScreen
+        status={catalogoStatus === "idle" ? "loading" : catalogoStatus}
+        erro={catalogoErro}
+        onRetry={() => {
+          void recarregarCatalogo();
+        }}
+      />
+    );
+  }
 
   async function handleGerarPdf() {
     const folha = folhaRef.current;
@@ -75,6 +96,9 @@ function NovasEtiquetasContent() {
             <h1 className="mt-1 text-base font-semibold tracking-tight text-foreground">
               Visualização de Página
             </h1>
+            <p className="mt-1 text-[11px] text-muted">
+              {catalogoTotal} produtos prontos para consulta
+            </p>
           </div>
         </header>
 

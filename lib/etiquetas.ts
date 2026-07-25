@@ -59,6 +59,35 @@ export function criarIdEtiqueta(): string {
   return `etq-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
+export function produtoCorrespondeAoCodigo(
+  produto: ProdutoCplus,
+  codigo: string,
+) {
+  const campos = [
+    produto.CodigoPrincipal,
+    produto.CodigoDeBarras,
+    produto.Referencia,
+  ];
+
+  return campos.some((campo) => {
+    const valor = campo?.trim();
+    if (!valor) return false;
+    return valor === codigo || valor.endsWith(codigo);
+  });
+}
+
+export function filtrarProdutosPorCodigo(
+  produtos: ProdutoCplus[],
+  codigo: string,
+) {
+  const codigoLimpo = codigo.trim();
+  if (!/^\d{6}$/.test(codigoLimpo)) return [];
+
+  return produtos.filter((produto) =>
+    produtoCorrespondeAoCodigo(produto, codigoLimpo),
+  );
+}
+
 export function criarEtiquetaDeProduto(produto: ProdutoCplus): EtiquetaProduto {
   return {
     instanceId: criarIdEtiqueta(),

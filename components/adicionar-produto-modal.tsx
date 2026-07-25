@@ -1,9 +1,10 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { useEtiquetas } from "@/contexts/etiquetas-context";
 import { ProdutoCplus, formatarPreco } from "@/lib/etiquetas";
 
-type ConsultaStatus = "idle" | "loading" | "success" | "error";
+type ConsultaStatus = "idle" | "success" | "error";
 
 type AdicionarProdutoModalProps = {
   open: boolean;
@@ -18,16 +19,21 @@ export function AdicionarProdutoModal({
   onSelect,
   slotsRestantes,
 }: AdicionarProdutoModalProps) {
+  const { catalogoStatus, catalogoTotal, catalogoErro, buscarNoCatalogo } =
+    useEtiquetas();
+
   const [codigo, setCodigo] = useState("");
   const [status, setStatus] = useState<ConsultaStatus>("idle");
   const [message, setMessage] = useState("");
   const [produtos, setProdutos] = useState<ProdutoCplus[]>([]);
 
   const codigoValido = /^\d{6}$/.test(codigo);
+  const catalogoPronto = catalogoStatus === "ready";
+  const catalogoCarregando = catalogoStatus === "loading";
 
   if (!open) return null;
 
-  async function handleConsultar(event: FormEvent<HTMLFormElement>) {
+  function handleConsultar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (!codigoValido) {
@@ -37,38 +43,31 @@ export function AdicionarProdutoModal({
       return;
     }
 
-    setStatus("loading");
-    setMessage("");
-    setProdutos([]);
-
-    try {
-      const response = await fetch(
-        `/api/cplus/produtos?codigo=${encodeURIComponent(codigo)}`,
-      );
-      const payload = (await response.json()) as {
-        ok?: boolean;
-        message?: string;
-        data?: ProdutoCplus[];
-      };
-
-      if (!response.ok || !payload.ok) {
-        setStatus("error");
-        setMessage(payload.message ?? "Falha ao consultar os produtos.");
-        return;
-      }
-
-      const lista = payload.data ?? [];
-      setStatus("success");
-      setMessage(
-        lista.length === 0
-          ? `Nenhum produto encontrado com o código ${codigo}.`
-          : `${lista.length} produto(s) encontrado(s). Toque para adicionar.`,
-      );
-      setProdutos(lista);
-    } catch {
+    if (catalogoCarregando) {
       setStatus("error");
-      setMessage("Não foi possível conectar ao servidor.");
+      setMessage("Ainda carregando o catálogo de produtos. Aguarde...");
+      setProdutos([]);
+      return;
     }
+
+    if (!catalogoPronto) {
+      setStatus("error");
+      setMessage(
+        catalogoErro ??
+          "Catálogo indisponível. Feche e abra a página para tentar de novo.",
+      );
+      setProdutos([]);
+      return;
+    }
+
+    const lista = buscarNoCatalogo(codigo);
+    setProdutos(lista);
+    setStatus(lista.length > 0 ? "success" : "error");
+    setMessage(
+      lista.length === 0
+        ? `Nenhum produto encontrado com o código ${codigo}.`
+        : `${lista.length} produto(s) encontrado(s). Toque para adicionar.`,
+    );
   }
 
   function handleSelect(produto: ProdutoCplus) {
@@ -123,9 +122,16 @@ export function AdicionarProdutoModal({
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden p-4">
-          <p className="text-sm text-muted">
-            Vagas restantes nesta página: {slotsRestantes}
-          </p>
+          <div className="space-y-1 text-sm text-muted">
+            <p>Vagas restantes nesta página: {slotsRestantes}</p>
+            <p>
+              {catalogoCarregando
+                ? "Carregando catálogo de produtos..."
+                : catalogoPronto
+                  ? `Catálogo pronto · ${catalogoTotal} produto(s)`
+                  : catalogoErro ?? "Catálogo indisponível"}
+            </p>
+          </div>
 
           <form onSubmit={handleConsultar} className="flex flex-col gap-3">
             <label className="flex flex-col gap-2 text-sm text-muted">
@@ -137,9 +143,7 @@ export function AdicionarProdutoModal({
                 value={codigo}
                 autoFocus
                 onChange={(event) => {
-                  setCodigo(
-                    event.target.value.replace(/\D/g, "").slice(0, 6),
-                  );
+                  setCodigo(event.target.value.replace(/\D/g, "").slice(0, 6));
                 }}
                 placeholder="000000"
                 className="rounded-xl border border-border bg-background px-4 py-3 text-center text-lg tracking-[0.3em] text-foreground outline-none focus:border-accent"
@@ -149,10 +153,10 @@ export function AdicionarProdutoModal({
 
             <button
               type="submit"
-              disabled={status === "loading" || !codigoValido}
+              disabled={!codigoValido || catalogoCarregando}
               className="h-12 rounded-xl bg-accent text-sm font-semibold text-accent-foreground disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {status === "loading" ? "Consultando..." : "Consultar"}
+              {catalogoCarregando ? "Carregando catálogo..." : "Consultar"}
             </button>
           </form>
 

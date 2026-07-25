@@ -4,6 +4,7 @@ import {
   buscarPrecoPorCodigo,
   buscarPrecosPorProdutos,
 } from "@/lib/cplus-precos";
+import { produtoCorrespondeAoCodigo } from "@/lib/etiquetas";
 
 type CplusProduto = {
   Id?: string;
@@ -28,21 +29,6 @@ type CplusProdutosResponse = {
 
 const PAGE_LIMIT = 100;
 const CODIGO_REGEX = /^\d{6}$/;
-
-function produtoCorrespondeAoCodigo(produto: CplusProduto, codigo: string) {
-  const campos = [
-    produto.CodigoPrincipal,
-    produto.CodigoDeBarras,
-    produto.Referencia,
-  ];
-
-  return campos.some((campo) => {
-    const valor = campo?.trim();
-    if (!valor) return false;
-
-    return valor === codigo || valor.endsWith(codigo);
-  });
-}
 
 async function listarTodosProdutos() {
   const produtos: CplusProduto[] = [];
