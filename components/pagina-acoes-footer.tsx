@@ -1,5 +1,7 @@
 "use client";
 
+import { TiThMenu } from "react-icons/ti";
+
 export const MENU_OPTIONS = [
   "Adicionar Produto",
   "Remover Produto",
@@ -16,13 +18,14 @@ type PaginaAcoesFooterProps = {
 
 export function PaginaAcoesFooter({ onOpenMenu }: PaginaAcoesFooterProps) {
   return (
-    <footer className="flex shrink-0 items-center justify-center border-t border-border bg-background px-4 py-5">
+    <footer className="relative z-40 flex shrink-0 items-center justify-center border-t border-border/70 bg-background/80 px-4 py-5 backdrop-blur-md">
       <button
         type="button"
+        aria-label="Abrir menu"
         onClick={onOpenMenu}
-        className="flex h-14 w-full max-w-sm items-center justify-center rounded-xl border border-border bg-surface text-base font-semibold text-foreground active:scale-[0.98] active:bg-surface-hover"
+        className="flex size-14 items-center justify-center rounded-full border border-border-soft bg-surface text-accent shadow-[0_8px_28px_rgba(0,0,0,0.35),0_0_0_1px_rgba(114,191,68,0.08)] transition-all active:scale-95 active:bg-surface-hover"
       >
-        Menu
+        <TiThMenu size={26} />
       </button>
     </footer>
   );

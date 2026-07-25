@@ -66,19 +66,29 @@ function NovasEtiquetasContent() {
 
   return (
     <>
-      <div className="flex h-dvh flex-col overflow-hidden bg-background">
-        <header className="flex shrink-0 items-center justify-center border-b border-border px-4 py-4">
-          <h1 className="text-base font-semibold tracking-tight text-foreground">
-            Visualização de Página
-          </h1>
+      <div className="flex h-dvh flex-col overflow-hidden bg-transparent">
+        <header className="flex shrink-0 items-center justify-center border-b border-border/70 bg-background/70 px-4 py-4 backdrop-blur-md">
+          <div className="text-center">
+            <p className="text-[11px] font-medium tracking-[0.18em] text-accent uppercase">
+              EcoClean
+            </p>
+            <h1 className="mt-1 text-base font-semibold tracking-tight text-foreground">
+              Visualização de Página
+            </h1>
+          </div>
         </header>
 
         <main className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden px-3 py-3">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(21,43,82,0.35),transparent_65%)]"
+          />
+
           <FolhaA4 ref={folhaRef} etiquetas={etiquetas} />
 
           {gerandoPdf || statusPdf ? (
             <div
-              className="absolute bottom-4 left-1/2 z-20 -translate-x-1/2 rounded-full border border-border bg-surface/95 px-4 py-2 text-xs font-medium text-foreground shadow-lg backdrop-blur-sm"
+              className="absolute bottom-4 left-1/2 z-20 -translate-x-1/2 rounded-full border border-border-soft bg-surface/95 px-4 py-2 text-xs font-medium text-foreground shadow-lg backdrop-blur-sm"
               role="status"
             >
               {statusPdf ?? "Gerando PDF..."}

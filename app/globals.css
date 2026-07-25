@@ -1,33 +1,66 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0b0d10;
-  --foreground: #f3f4f6;
-  --surface: #151920;
-  --surface-hover: #1c222c;
-  --border: #2a3140;
-  --muted: #9ca3af;
-  --accent: #e8edf5;
-  --accent-foreground: #0b0d10;
-  --success: #22c55e;
+  --background: #070a10;
+  --foreground: #f3f5f8;
+  --surface: #121826;
+  --surface-elevated: #182033;
+  --surface-hover: #1e2a40;
+  --border: #2a3650;
+  --border-soft: rgba(114, 191, 68, 0.18);
+  --muted: #9aa6bd;
+  --accent: #72bf44;
+  --accent-foreground: #06100a;
+  --accent-soft: rgba(114, 191, 68, 0.14);
+  --success: #72bf44;
+  --navy: #152b52;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
   --color-surface-hover: var(--surface-hover);
   --color-border: var(--border);
+  --color-border-soft: var(--border-soft);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
   --color-success: var(--success);
+  --color-navy: var(--navy);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 body {
-  background: var(--background);
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgba(21, 43, 82, 0.55), transparent 60%),
+    radial-gradient(800px 400px at 100% 100%, rgba(114, 191, 68, 0.08), transparent 50%),
+    var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+@keyframes menu-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes menu-sheet-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(28px) scale(0.98);
+  }
 }
